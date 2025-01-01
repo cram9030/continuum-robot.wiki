@@ -23,8 +23,9 @@ This assumption allows the linear model to completely decouple the axial equatio
 
 ## Linear Euler-Bernoulli Beam Model
 
-The model notation for this section is take from Professor Sean Swei's notes from his Spacecraft Dynamics and Control class, with some equations references taken from [4]. 
+The model notation for this section is take from Professor Sean Swei's notes from his Spacecraft Dynamics and Control class, with some equations references taken from [4] or [[6](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory)]. The governing equation for a static beam is
 
+$$ EI \frac{d^4w}{dx^4} = q(x)$$
 
 
 ## Non-Linear Euler-Bernoulli Beam Model
@@ -39,3 +40,5 @@ The model notation for this section is take from Professor Sean Swei's notes fro
 [4] Reddy, Junuthula Narasimha. An introduction to the finite element method. Vol. 3. New York: McGraw-Hill, 2005.
 
 [5] Reddy, Junuthula Narasimha. An Introduction to Nonlinear Finite Element Analysis Second Edition: with applications to heat transfer, fluid mechanics, and solid mechanics. OUP Oxford, 2014.
+
+[6] https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory
