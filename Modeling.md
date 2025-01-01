@@ -23,6 +23,10 @@ This assumption allows the linear model to completely decouple the axial equatio
 
 ## Linear Euler-Bernoulli Beam Model
 
+The model notation for this section is take from Professor Sean Swei's notes from his Spacecraft Dynamics and Control class, with some equations references taken from [4]. 
+
+
+
 ## Non-Linear Euler-Bernoulli Beam Model
 
 ## Refrences
