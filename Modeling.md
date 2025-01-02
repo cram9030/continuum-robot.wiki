@@ -23,10 +23,13 @@ This assumption allows the linear model to completely decouple the axial equatio
 
 ## Linear Euler-Bernoulli Beam Model
 
-The model notation for this section is take from Professor Sean Swei's notes from his Spacecraft Dynamics and Control class, with some equations references taken from [4] or [[6](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory)]. The governing equation for a static beam is
+The model notation for this section is take from Professor Sean Swei's notes from his Spacecraft Dynamics and Control class, with some equations references taken from [4] or [[6](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory)]. While it is not necessary to do the full derivation of the beam model we will anyway for completeness and to potentially help with any additional modeling deviations we want to make sut support the continuum robot model in the future. We'll start with Euler-Lagrange equation of motion 
 
-$$ EI \frac{d^4w}{dx^4} = q(x)$$
+$$\frac{d}{dt}\left(\frac{\partial T}{\partial \dot{\delta}_i} \right) + \frac{\partial U}{\partial \delta_i} = F_i$$
 
+where $T$ is the kinetic energy defined by
+
+$$T = \frac{\rho A}{2} \int_{x_a}^{x_b} \dot{w(x)}^2 dx $$
 
 ## Non-Linear Euler-Bernoulli Beam Model
 
