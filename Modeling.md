@@ -23,13 +23,110 @@ This assumption allows the linear model to completely decouple the axial equatio
 
 ## Linear Euler-Bernoulli Beam Model
 
-The model notation for this section is take from Professor Sean Swei's notes from his Spacecraft Dynamics and Control class, with some equations references taken from [4] or [[6](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory)]. While it is not necessary to do the full derivation of the beam model we will anyway for completeness and to potentially help with any additional modeling deviations we want to make sut support the continuum robot model in the future. We'll start with Euler-Lagrange equation of motion 
+The model notation for this section is take from Professor Sean Swei's notes from his Spacecraft Dynamics and Control class, with some equations references taken from [4] or [[6](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory)]. While it is not necessary to do the full derivation of the beam model we will anyway for completeness and to potentially help with any additional modeling deviations we want to make to support the continuum robot model in the future. We'll start with Euler-Lagrange equation of motion 
 
 $$\frac{d}{dt}\left(\frac{\partial T}{\partial \dot{\delta}_i} \right) + \frac{\partial U}{\partial \delta_i} = F_i$$
 
-where $T$ is the kinetic energy defined by
+where $i$ is the finite element section, $F$ is the generalized forces applied in that section, $\delta$ is the state vector for the finite element section $\delta = \left[ w_i,\frac{dw_i}{dx},w_{i+1},\frac{dw_{i+1}}{dx} \right]$ and $T$ is the kinetic energy defined by
 
-$$T = \frac{\rho A}{2} \int_{x_a}^{x_b} \dot{w(x)}^2 dx $$
+$$T = \frac{\rho A}{2} \int_{x_a}^{x_b} \dot{w}(x)^2 dx $$
+
+where $\rho$ is the density of the material of the robot in the finite element section, $A$ is the cross sectional area, $x_a$ is the start of the finite element section, $x_b$ is the end of the finite element section, and $\dot{w}(x)$ is the displacement of the beam in the Z direction. The potential energy is calculated by
+
+$$U = \frac{EI}{2}\int_{x_a}^{x_b}\frac{d^2w}{dx^2}dx$$
+
+where $E$ is the modulus of elasticity, $I$ is the area moment of inertia, and $\frac{d^2w}{dx^2}$ is the second spatial derivative of the displacement with respect to the beam displacement.
+
+The displacement over the section of the beam $i$ can be interpolated by using a hermite cubic functions, resulting in, 
+
+$$w(\bar{x}) = f_1(x)w_{i} + f_2(x)\Theta_i+f_3(x)w_{i+1}+f_4(x)\Theta_{i+1}$$
+
+where $\bar{x}$ is the local finite element coordinate such that $\bar{x} = x-x_a$, $i$ is the current segment, $\Theta = \frac{dw}{dx}$, and the definitions of the Hermite cubic are shown below.
+
+$$\begin{matrix}f_1(\bar{x}) = 1+2\left(\frac{\bar{x}}{L} \right)^3-3 \left(\frac{\bar{x}}{L} \right)^2\\
+f_2(\bar{x}) = -x + 2\frac{\bar{x}^2}{L}-\frac{x^\bar{3}}{L^2}\\
+f_3(\bar{x}) = 3\left(\frac{\bar{x}}{L} \right)^2 - 2\left(\frac{\bar{x}}{L} \right)^3 \\
+f_4(\bar{x}) = -\frac{\bar{x}^3}{L^2} + \frac{\bar{x}^2}{L}
+\end{matrix}$$
+
+where $L = x_b-x_a$. Before continuing on it is worth explaining that the slope of displacement under a small angle approximation is equal to the angle because $sin(\Theta) \approx \Theta = \frac{dw}{dx}$. To continue we will also need to establish the partial derivatives of hermite cubic with respect to x.
+
+$$\begin{matrix}
+\frac{df_1(\bar{x})}{dx} = -\frac{6}{L}\frac{\bar{x}}{L}\left(1 - \frac{\bar{x}}{L} \right)\\
+\frac{df_2(\bar{x})}{dx} = -\left(1+3\left(\frac{\bar{x}}{L} \right)^2 -4\frac{\bar{x}}{L} \right)\\
+\frac{df_3(\bar{x})}{dx} = \frac{6}{\bar{x}}\frac{\bar{x}}{L}\left(1 - \frac{\bar{x}}{L} \right)\\
+\frac{df_4(\bar{x})}{dx} = -\frac{\bar{x}}{L}\left(3\frac{\bar{x}}{L}-2 \right)
+\end{matrix}$$
+
+and
+
+$$\begin{matrix}
+\frac{d^2f_1(\bar{x})}{dx^2} = -\frac{6}{L^2}\left(1 - 2\frac{\bar{x}}{L} \right)\\
+\frac{d^2f_2(\bar{x})}{dx^2} = -\frac{2}{L}\left(3\frac{\bar{x}}{L}-2 \right)\\
+\frac{d^2f_3(\bar{x})}{dx^2} = \frac{6}{L^2}\left(1 - 2\frac{\bar{x}}{L} \right)\\
+\frac{d^2f_4(\bar{x})}{dx^2} = -\frac{2}{L}\left(3\frac{\bar{x}}{L}-2 \right)
+\end{matrix}$$
+
+These can then be substituted into the Euler-Lagrange equation results in
+
+$$M\ddot{delta}+K\delta=F(t)$$
+
+where,
+
+$$M_{jk} = \rho A \int_0^L f_j(\bar{x})f_k(\bar{x})d\bar{x}$$
+
+and
+
+$$K_{jk} = EI\int_0^L \frac{d^2f_j(\bar{x})}{d\bar{x}^2}\frac{d^2f_k(\bar{x})}{d\bar{x}^2}d\bar{x}$$
+
+by populating $M$ and $K$ the section matrices each section of a larger structural matrix results in
+
+$$M^i = \frac{\rho_i A_i L_i}{420}\begin{bmatrix}
+156&-22L&54&13L\\
+-22L&4L^2&-13L&-3L^2\\
+54&-13L&156&22L\\
+13L&-3L^2&22L&4L^2
+\end{bmatrix}$$
+
+and
+
+$$K^i = \frac{E_iI_i}{L_i} \left[\begin{matrix}
+\frac{12}{L^2}&-\frac{6}{L}&\frac{-12}{L^2}&\frac{6}{L}\\
+-\frac{6}{L}&4&\frac{6}{L}&2\\
+\frac{-12}{L^2}&\frac{6}{L}&\frac{12}{L^2}&\frac{6}{L}\\
+-\frac{6}{L}&2&\frac{6}{L}&4
+\end{matrix} \right]$$
+
+The superscript for the matrices is used to make the assembly notion easier. These sections can be assembled together with other finite element sections to create the full beam model as shown below for a two-section beam prior to the application of the boundary conditions.
+
+$$M = \begin{bmatrix}
+M_{11}^1&M_{12}^1&M_{13}^1&M_{14}^1 &0&0\\
+M_{21}^1&M_{22}^1&M_{23}^1&M_{24}^1 &0&0\\
+M_{31}^1&M_{32}^1&M_{33}^1+M_{11}^2&M_{34}^1+M_{12}^2 &M_{13}^2&M_{14}^2\\
+M_{41}^1&M_{42}^1&M_{43}^1+M_{21}^2&M_{44}^1+M_{22}^2 &M_{23}^2&M_{24}^2\\
+0&0&M_{31}^2&M_{32}^2&M_{33}^2&M_{34}^2\\
+0&0&M_{31}^2&M_{32}^2&M_{33}^2&M_{34}^2\\
+\end{bmatrix}$$
+
+and
+
+$$K = \begin{bmatrix}
+K_{11}^1&K_{12}^1 &K_{13}^1&K_{14}^1 &0&0\\
+K_{21}^1&K_{22}^1 &K_{23}^1&K_{24}^1 &0&0\\
+K_{31}^1&K_{32}^1 &K_{33}^1+K_{11}^2&K_{34}^1+K_{12}^2 &K_{13}^2&K_{14}^2\\
+K_{41}^1&K_{42}^1 &K_{43}^1+K_{21}^2&K_{44}^1+K_{22}^2 &K_{23}^2&K_{24}^2\\
+0&0&K_{31}^2&K_{32}^2&K_{33}^2&K_{34}^2\\
+0&0&K_{31}^2&K_{32}^2&K_{33}^2&K_{34}^2\\
+\end{bmatrix}$$
+
+and
+
+$$F = \begin{bmatrix}F_1^1\\ 
+F_2^1\\ 
+F_3^1+F_1^2\\ 
+F_4^1+F_2^2\\ 
+F_3^2\\ 
+F_4^2\end{bmatrix}$$
 
 ## Non-Linear Euler-Bernoulli Beam Model
 
