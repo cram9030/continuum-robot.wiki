@@ -129,6 +129,60 @@ F_3^2\\
 F_4^2\end{bmatrix}$$
 
 ## Non-Linear Euler-Bernoulli Beam Model
+Incoming
+
+## Dynamic System of Equations
+
+### Linear Euler-Bernoulli
+$$M\ddot{x} = -Kx-C\dot{x}+F$$
+
+where $x=[w_1,\theta_1,\cdots,w_n,theta_n]^T$. By multiplying by the inverted mass matrix, we get
+
+$$\ddot{x} = -M^{-1}Kx-M^{-1}C\dot{x}+M^{-1}F$$
+
+which can then be rearranged into 
+
+$$\dot{X} = \begin{bmatrix}0&I \\
+-M^{-1}K&-M^{-1}C \end{bmatrix}X + 
+\begin{bmatrix}0 \\
+ M^{-1} \end{bmatrix}F$$
+
+where $X = [x,\dot{x}]^T$. Then the matrices can be defined to simplify into the common representation of a linear time-invariant system
+
+$$\dot{X} = AX+BU$$
+
+where, $U = F$, and
+
+$$ A = \begin{bmatrix} 0&I\\
+-M^{-1}K&-M^{-1}C \end{bmatrix}$$
+
+$$B = \begin{bmatrix}0\\
+M^{-1} \end{bmatrix}$$
+
+### Nonlinear Euler-Bernoulli
+The nonlinear euler-bernoulli takes the same general pattern as the linear but with the generic function instead of the linear matrix
+
+$$M\ddot{x} = -k(x)+F$$
+
+where $k(x)$ is the stiffness function as shown from the non-linear euler bernoulli section. 
+
+$$\ddot{x} = -M^{-1}k(x) + M^{-1}F$$
+
+which can be rearranged to
+
+$$\dot{X} = \begin{bmatrix}0&I\\
+-M^{-1}k(x)&0 \end{bmatrix} \begin{bmatrix}0\\
+\dot{x} \end{bmatrix} + \begin{bmatrix} 0\\
+M^{-1}\end{bmatrix}F$$
+
+this can be adjusted to be more reminiscent of the common robot control equations by defining a new function $k_l(x)$, which simply groups the states into coefficients that can be more easily represented in a matrix multiplication form and is useful for various types of control systems.
+
+$$\dot{X} = \begin{bmatrix}0&I\\
+-M^{-1}k_l(x)&0 \end{bmatrix}X + \begin{bmatrix} 0\\
+M^{-1}\end{bmatrix}F$$
+
+### Combined Model
+The linear and nonlinear can be combined to allow for the mixing of models and representation. To start we will use the element level definitions of stiffness $K_i$ for the linear and $k_i(x_i)$ for the nonlinear. We will start with an example of two segments to define the interactions where the first segment is linear and the second segment is nonlinear. 
 
 ## Refrences
 [1]: Dupont, Pierre E., et al. "Continuum robots for medical interventions." Proceedings of the IEEE 110.7 (2022): 847-870.
