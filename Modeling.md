@@ -182,7 +182,37 @@ $$\dot{X} = \begin{bmatrix}0&I\\
 M^{-1}\end{bmatrix}F$$
 
 ### Combined Model
-The linear and nonlinear can be combined to allow for the mixing of models and representation. To start we will use the element level definitions of stiffness $K_i$ for the linear and $k_i(x_i)$ for the nonlinear. We will start with an example of two segments to define the interactions where the first segment is linear and the second segment is nonlinear. 
+The linear and nonlinear can be combined to allow for the mixing of models and representation. To start, we will use the element-level definitions of stiffness $K_i$ for the linear and $k_i(x_i)$ for the nonlinear. To help distinguish node and segment, the nodes will be defined as $j$, and the segment will be defined as $i$. These are related in that $j = i\%2 + i$. We will start with an example of two segments to define the interactions where the first segment is linear and the second segment is nonlinear. 
+
+$$\begin{bmatrix}F_y^j\\ 
+M_y^j\\
+F_x^{j+1}\\
+F_y^j+F_y^{j+1}\\ 
+M_y^j+M_y^{j+1}\\ 
+F_x^{j+2}\\ 
+F_y^{j+2}\\
+M_y^{j+2}\\
+\end{bmatrix} = \begin{bmatrix}
+K_{11}^j&K_{12}^j &0&K_{13}^{j+1}&K_{14}^{j+1} &0&0\\
+K_{21}^j&K_{22}^j &0&K_{23}^{j+1}&K_{24}^{j+1} &0&0\\
+0&0&0&0&0&0&0\\
+K_{31}^{j+1}&K_{32}^{j+1} &0&K_{33}^{j+1}&K_{34}^{j+1} &0&0\\
+K_{41}^{j+1}&K_{42}^{j+1} &0&K_{43}^{j+1}&K_{44}^{j+1} &0&0\\
+0&0&0&0&0&0&0\\
+0&0&0&0&0&0&0\\
+0&0&0&0&0&0&0\\
+\end{bmatrix} \begin{bmatrix}x_j\\
+x_{j+1}\\
+x_{j+2}\end{bmatrix} + \begin{bmatrix} 0\\
+0\\
+f_1(x_{j+1},x_{j+2})\\
+f_3(x_{j+1},x_{j+2})\\
+f_4(x_{j+1},x_{j+2})\\
+f_2(x_{j+1},x_{j+2})\\
+f_5(x_{j+1},x_{j+2})\\
+f_6(x_{j+1},x_{j+2})
+\end{bmatrix}
+$$
 
 ## Refrences
 [1]: Dupont, Pierre E., et al. "Continuum robots for medical interventions." Proceedings of the IEEE 110.7 (2022): 847-870.
