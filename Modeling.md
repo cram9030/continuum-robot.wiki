@@ -181,7 +181,7 @@ $$\dot{X} = \begin{bmatrix}0&I\\
 -M^{-1}k_l(x)&0 \end{bmatrix}X + \begin{bmatrix} 0\\
 M^{-1}\end{bmatrix}F$$
 
-## Fluid Damping
+### Fluid Damping
 We start with the drag equation
 
 $$F_d = \frac{1}{2}C_d\rho Au^2$$
