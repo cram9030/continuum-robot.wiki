@@ -188,7 +188,7 @@ $$F_d = \frac{1}{2}C_d\rho Au^2$$
 
 where, $F_d$ is the drag force, $C_d$ is the coefficient of drag ($\approx 0.82$ for cylinders which are likely to use in this case), $\rho$ is the density of the medium that the object is passing through ($\approx 1.293 \frac{kg}{m3}$ for air and $\approx 1060 \frac{kg}{m^3} for human blood$), A is cross sectional area, and u is the speed the object is moving through the fluid. We need to adapt it a little for our uses. By assuming that the root of the continuum robot is not moving or is much much slower than the robot itself, we can use the displacement of the beam model as the velocity.
 
-$$F_d = -\frac{1}{2}C_d\rho A\dot{w})|\dot{w}|$$
+$$F_d = -\frac{1}{2}C_d\rho A\dot{w}|\dot{w}|$$
 
 ### Combined Model
 The linear and nonlinear can be combined to allow for the mixing of models and representation. To start, we will use the element-level definitions of stiffness $K_i$ for the linear and $k_i(x_i)$ for the nonlinear. To help distinguish node and segment, the nodes will be defined as $j$, and the segment will be defined as $i$. These are related in that $j = i\%2 + i$. We will start with an example of two segments to define the interactions where the first segment is linear and the second segment is nonlinear. 
