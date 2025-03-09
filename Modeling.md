@@ -69,7 +69,7 @@ $$\begin{matrix}
 
 These can then be substituted into the Euler-Lagrange equation results in
 
-$$M\ddot{delta}+K\delta=F(t)$$
+$$M\ddot{\delta}+K\delta=F(t)$$
 
 where,
 
