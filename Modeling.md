@@ -183,8 +183,11 @@ M^{-1}\end{bmatrix}F$$
 
 ## Fluid Damping
 We start with the drag equation
+
 $$F_d = \frac{1}{2}C_d\rho Au^2$$
+
 where, $F_d$ is the drag force, $C_d$ is the coefficient of drag ($\approx 0.82$ for cylinders which are likely to use in this case), $\rho$ is the density of the medium that the object is passing through ($\approx 1.293 \frac{kg}{m3}$ for air and $\approx 1060 \frac{kg}{m^3} for human blood$), A is cross sectional area, and u is the speed the object is moving through the fluid. We need to adapt it a little for our uses. By assuming that the root of the continuum robot is not moving or is much much slower than the robot itself, we can use the displacement of the beam model as the velocity.
+
 $$F_d = -\frac{1}{2}C_d\rho A\dot{w})|\dot{w}|$$
 
 ### Combined Model
