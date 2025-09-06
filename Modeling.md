@@ -129,7 +129,240 @@ F_3^2\\
 F_4^2\end{bmatrix}$$
 
 ## Non-Linear Euler-Bernoulli Beam Model
-Incoming
+
+### Variable Definitions
+
+- $u_1, u_2, u_3$: Axial displacements at nodes 1, 2, 3
+- $w_1, w_2, w_3$: Transverse displacements at nodes 1, 2, 3
+- $\Theta_1, \Theta_2, \Theta_3$: Rotations at nodes 1, 2, 3
+- $l$: Element length
+- $A_{xx} = EA$: Axial stiffness (Young's modulus × cross-sectional area)
+- $D_{xx} = EI$: Bending stiffness (Young's modulus × moment of inertia)
+
+### Shape Functions
+
+#### Linear Shape Functions
+$$\psi_1 = 1 - \frac{x}{l}$$
+
+$$\psi_2 = \frac{x}{l}$$
+
+#### Hermite Cubic Shape Functions
+$$\phi_1 = 1 - 3\left(\frac{x}{l}\right)^2 + 2\left(\frac{x}{l}\right)^3$$
+
+$$\phi_2 = -x\left(1 - \frac{x}{l}\right)^2$$
+
+$$\phi_3 = 3\left(\frac{x}{l}\right)^2 - 2\left(\frac{x}{l}\right)^3$$
+
+$$\phi_4 = -x\left(-\frac{x}{l} + \frac{x^2}{l^2}\right)$$
+
+#### Transverse Displacement Interpolation
+$$w = \phi_1 w_1 + \phi_2 \Theta_1 + \phi_3 w_2 + \phi_4 \Theta_2$$
+
+$$\frac{dw}{dx} = -\Theta_1(1 - \frac{x}{l})^2 + 2\Theta_1\frac{x(1 - \frac{x}{l})}{l} - \Theta_2 x(-\frac{1}{l} + \frac{2x}{l^2}) - \Theta_2(-\frac{x}{l} + \frac{x^2}{l^2}) + w_1(-\frac{6x}{l^2} + \frac{6x^2}{l^3}) + w_2(\frac{6x}{l^2} - \frac{6x^2}{l^3})$$
+
+### Shape Function Derivatives
+
+#### First Derivatives
+$$\frac{d\psi_1}{dx} = -\frac{1}{l}$$
+
+$$\frac{d\psi_2}{dx} = \frac{1}{l}$$
+
+$$\frac{d\phi_1}{dx} = -\frac{6x}{l^2} + \frac{6x^2}{l^3}$$
+
+$$\frac{d\phi_2}{dx} = -(1 - \frac{x}{l})^2 + \frac{2x(1 - \frac{x}{l})}{l}$$
+
+$$\frac{d\phi_3}{dx} = \frac{6x}{l^2} - \frac{6x^2}{l^3}$$
+
+$$\frac{d\phi_4}{dx} = \frac{x(2l - 3x)}{l^2}$$
+
+#### Second Derivatives
+$$\frac{d^2\phi_1}{dx^2} = -\frac{6}{l^2} + \frac{12x}{l^3}$$
+
+$$\frac{d^2\phi_2}{dx^2} = \frac{4(1 - \frac{x}{l})}{l} - \frac{2x}{l^2}$$
+
+$$\frac{d^2\phi_3}{dx^2} = \frac{6}{l^2} - \frac{12x}{l^3}$$
+
+$$\frac{d^2\phi_4}{dx^2} = \frac{2}{l} - \frac{6x}{l^2}$$
+
+### Linear Stiffness Matrix Components
+
+#### K11 Matrix (Axial-Axial Coupling)
+$$K_{11,11} = \frac{A_{xx}}{l}$$
+
+$$K_{11,12} = -\frac{A_{xx}}{l}$$
+
+$$K_{11,21} = -\frac{A_{xx}}{l}$$
+
+$$K_{11,22} = \frac{A_{xx}}{l}$$
+
+### Nonlinear Force Expressions
+
+#### Axial Force at Node 1: $f_1$
+$$f_1 = \frac{A_{xx}}{l^2} \left[ l \left( -\Theta_1 \left( 0.0667 \Theta_1 l - 0.0167 \Theta_2 l - 0.05 w_1 + 0.05 w_2 \right) \right. \right.$$
+
+$$\left. + \Theta_2 \left( 0.0167 \Theta_1 l - 0.0667 \Theta_2 l + 0.05 w_1 - 0.05 w_2 \right) + u_1 - u_2 \right)$$
+
+$$\left. + (w_2 - w_1) \left( -0.05 \Theta_1 l - 0.05 \Theta_2 l + 0.6 w_1 - 0.6 w_2 \right) \right]$$
+
+#### Axial Force at Node 2: $f_2$
+$$f_2 = \frac{A_{xx}}{l^2} \left[ l \left( \Theta_1 \left( 0.0667 \Theta_1 l - 0.0167 \Theta_2 l - 0.05 w_1 + 0.05 w_2 \right) \right. \right.$$
+
+$$\left. - \Theta_2 \left( 0.0167 \Theta_1 l - 0.0667 \Theta_2 l + 0.05 w_1 - 0.05 w_2 \right) - u_1 + u_2 \right)$$
+
+$$\left. + (w_1 - w_2) \left( -0.05 \Theta_1 l - 0.05 \Theta_2 l + 0.6 w_1 - 0.6 w_2 \right) \right]$$
+
+#### Transverse Force at Node 1: $f_3$
+$$f_3 = \frac{0.1}{l^3} \left[ 0.0357 A_{xx} \Theta_1^3 l^3 - 0.107 A_{xx} \Theta_1^2 \Theta_2 l^3 + 1.286 A_{xx} \Theta_1^2 l^2 w_1 - 1.286 A_{xx} \Theta_1^2 l^2 w_2 \right.$$
+
+$$- 0.107 A_{xx} \Theta_1 \Theta_2^2 l^3 + A_{xx} \Theta_1 l^2 u_1 - A_{xx} \Theta_1 l^2 u_2 - 3.857 A_{xx} \Theta_1 l w_1^2$$
+
+$$+ 7.714 A_{xx} \Theta_1 l w_1 w_2 - 3.857 A_{xx} \Theta_1 l w_2^2 + 0.0357 A_{xx} \Theta_2^3 l^3$$
+
+$$+ 1.286 A_{xx} \Theta_2^2 l^2 w_1 - 1.286 A_{xx} \Theta_2^2 l^2 w_2 + A_{xx} \Theta_2 l^2 u_1 - A_{xx} \Theta_2 l^2 u_2$$
+
+$$- 3.857 A_{xx} \Theta_2 l w_1^2 + 7.714 A_{xx} \Theta_2 l w_1 w_2 - 3.857 A_{xx} \Theta_2 l w_2^2$$
+
+$$- 12 A_{xx} l u_1 w_1 + 12 A_{xx} l u_1 w_2 + 12 A_{xx} l u_2 w_1 - 12 A_{xx} l u_2 w_2$$
+
+$$+ 10.286 A_{xx} w_1^3 - 30.857 A_{xx} w_1^2 w_2 + 30.857 A_{xx} w_1 w_2^2 - 10.286 A_{xx} w_2^3$$
+
+$$\left. - 60 D_{xx} \Theta_1 l - 60 D_{xx} \Theta_2 l + 120 D_{xx} w_1 - 120 D_{xx} w_2 \right]$$
+
+#### Moment at Node 1: $f_4$
+$$f_4 = 0.0286 A_{xx} \Theta_1^3 l - 0.0107 A_{xx} \Theta_1^2 \Theta_2 l + 0.0107 A_{xx} \Theta_1^2 w_1 - 0.0107 A_{xx} \Theta_1^2 w_2$$
+
+$$+ 0.00714 A_{xx} \Theta_1 \Theta_2^2 l - 0.0214 A_{xx} \Theta_1 \Theta_2 w_1 + 0.0214 A_{xx} \Theta_1 \Theta_2 w_2$$
+
+$$- 0.133 A_{xx} \Theta_1 u_1 + 0.133 A_{xx} \Theta_1 u_2 + 0.129 A_{xx} \Theta_1 \frac{w_1^2}{l} - 0.257 A_{xx} \Theta_1 \frac{w_1 w_2}{l} + 0.129 A_{xx} \Theta_1 \frac{w_2^2}{l}$$
+
+$$- 0.00357 A_{xx} \Theta_2^3 l - 0.0107 A_{xx} \Theta_2^2 w_1 + 0.0107 A_{xx} \Theta_2^2 w_2 + 0.0333 A_{xx} \Theta_2 u_1 - 0.0333 A_{xx} \Theta_2 u_2$$
+
+$$+ 0.1 A_{xx} u_1 \frac{w_1}{l} - 0.1 A_{xx} u_1 \frac{w_2}{l} - 0.1 A_{xx} u_2 \frac{w_1}{l} + 0.1 A_{xx} u_2 \frac{w_2}{l}$$
+
+$$- 0.129 A_{xx} \frac{w_1^3}{l^2} + 0.386 A_{xx} \frac{w_1^2 w_2}{l^2} - 0.386 A_{xx} \frac{w_1 w_2^2}{l^2} + 0.129 A_{xx} \frac{w_2^3}{l^2}$$
+
+$$+ \frac{4 D_{xx} \Theta_1}{l} + \frac{2 D_{xx} \Theta_2}{l} - \frac{6 D_{xx} w_1}{l^2} + \frac{6 D_{xx} w_2}{l^2}$$
+
+#### Transverse Force at Node 2: $f_5$
+$$f_5 = \frac{0.1}{l^3} \left[ -0.0357 A_{xx} \Theta_1^3 l^3 + 0.107 A_{xx} \Theta_1^2 \Theta_2 l^3 - 1.286 A_{xx} \Theta_1^2 l^2 w_1 + 1.286 A_{xx} \Theta_1^2 l^2 w_2 \right.$$
+
+$$+ 0.107 A_{xx} \Theta_1 \Theta_2^2 l^3 - A_{xx} \Theta_1 l^2 u_1 + A_{xx} \Theta_1 l^2 u_2 + 3.857 A_{xx} \Theta_1 l w_1^2$$
+
+$$- 7.714 A_{xx} \Theta_1 l w_1 w_2 + 3.857 A_{xx} \Theta_1 l w_2^2 - 0.0357 A_{xx} \Theta_2^3 l^3$$
+
+$$- 1.286 A_{xx} \Theta_2^2 l^2 w_1 + 1.286 A_{xx} \Theta_2^2 l^2 w_2 - A_{xx} \Theta_2 l^2 u_1 + A_{xx} \Theta_2 l^2 u_2$$
+
+$$+ 3.857 A_{xx} \Theta_2 l w_1^2 - 7.714 A_{xx} \Theta_2 l w_1 w_2 + 3.857 A_{xx} \Theta_2 l w_2^2$$
+
+$$+ 12 A_{xx} l u_1 w_1 - 12 A_{xx} l u_1 w_2 - 12 A_{xx} l u_2 w_1 + 12 A_{xx} l u_2 w_2$$
+
+$$- 10.286 A_{xx} w_1^3 + 30.857 A_{xx} w_1^2 w_2 - 30.857 A_{xx} w_1 w_2^2 + 10.286 A_{xx} w_2^3$$
+
+$$\left. + 60 D_{xx} \Theta_1 l + 60 D_{xx} \Theta_2 l - 120 D_{xx} w_1 + 120 D_{xx} w_2 \right]$$
+
+#### Moment at Node 2: $f_6$
+$$f_6 = -0.00357 A_{xx} \Theta_1^3 l + 0.00714 A_{xx} \Theta_1^2 \Theta_2 l - 0.0107 A_{xx} \Theta_1^2 w_1 + 0.0107 A_{xx} \Theta_1^2 w_2$$
+
+$$- 0.0107 A_{xx} \Theta_1 \Theta_2^2 l - 0.0214 A_{xx} \Theta_1 \Theta_2 w_1 + 0.0214 A_{xx} \Theta_1 \Theta_2 w_2$$
+
+$$+ 0.0333 A_{xx} \Theta_1 u_1 - 0.0333 A_{xx} \Theta_1 u_2 + 0.0286 A_{xx} \Theta_2^3 l$$
+
+$$+ 0.0107 A_{xx} \Theta_2^2 w_1 - 0.0107 A_{xx} \Theta_2^2 w_2 - 0.133 A_{xx} \Theta_2 u_1 + 0.133 A_{xx} \Theta_2 u_2$$
+
+$$+ 0.129 A_{xx} \Theta_2 \frac{w_1^2}{l} - 0.257 A_{xx} \Theta_2 \frac{w_1 w_2}{l} + 0.129 A_{xx} \Theta_2 \frac{w_2^2}{l}$$
+
+$$+ 0.1 A_{xx} u_1 \frac{w_1}{l} - 0.1 A_{xx} u_1 \frac{w_2}{l} - 0.1 A_{xx} u_2 \frac{w_1}{l} + 0.1 A_{xx} u_2 \frac{w_2}{l}$$
+
+$$- 0.129 A_{xx} \frac{w_1^3}{l^2} + 0.386 A_{xx} \frac{w_1^2 w_2}{l^2} - 0.386 A_{xx} \frac{w_1 w_2^2}{l^2} + 0.129 A_{xx} \frac{w_2^3}{l^2}$$
+
+$$+ \frac{2 D_{xx} \Theta_1}{l} + \frac{4 D_{xx} \Theta_2}{l} - \frac{6 D_{xx} w_1}{l^2} + \frac{6 D_{xx} w_2}{l^2}$$
+
+### Multi-Element Assembly Forces
+
+#### Combined Axial Force: $f_{21}$
+For elements connected at node 2-1:
+
+$$f_{21} = \frac{A_{xx}}{l^2} \left[ l \left( \Theta_1 (0.0667 \Theta_1 l - 0.0167 \Theta_2 l - 0.05 w_1 + 0.05 w_2) \right. \right.$$
+
+$$- \Theta_2 (0.0167 \Theta_1 l - 0.0667 \Theta_2 l + 0.05 w_1 - 0.05 w_2)$$
+
+$$- \Theta_2 (0.0667 \Theta_1 l - 0.0167 \Theta_2 l - 0.05 w_1 + 0.05 w_2)$$
+
+$$+ \Theta_3 (0.0167 \Theta_1 l - 0.0667 \Theta_2 l + 0.05 w_1 - 0.05 w_2)$$
+
+$$\left. - u_1 + 2u_2 - u_3 \right)$$
+
+$$\left. + (w_1 - 2w_2 + w_3)(-0.05 \Theta_1 l - 0.05 \Theta_2 l + 0.6 w_1 - 0.6 w_2) \right]$$
+
+### Connected Transverse Force: $f_{53}$
+For multi-element transverse force at node connection:
+
+$f_{53} = \frac{0.1}{l^3} \left[ -0.0357 A_{xx} \Theta_1^3 l^3 + 0.143 A_{xx} \Theta_1^2 \Theta_2 l^3 - 0.0357 A_{xx} \Theta_1^2 \Theta_3 l^3 \right.$
+
+$- 1.286 A_{xx} \Theta_1^2 l^2 w_1 + 1.714 A_{xx} \Theta_1^2 l^2 w_2 - 0.429 A_{xx} \Theta_1^2 l^2 w_3$
+
+$+ 0.0357 A_{xx} \Theta_1 \Theta_2^2 l^3 - 0.0714 A_{xx} \Theta_1 \Theta_2 \Theta_3 l^3$
+
+$+ 0.857 A_{xx} \Theta_1 \Theta_2 l^2 w_1 - 0.857 A_{xx} \Theta_1 \Theta_2 l^2 w_2$
+
+$- A_{xx} \Theta_1 l^2 u_1 + 2 A_{xx} \Theta_1 l^2 u_2 - A_{xx} \Theta_1 l^2 u_3$
+
+$+ 3.857 A_{xx} \Theta_1 l w_1^2 - 10.286 A_{xx} \Theta_1 l w_1 w_2 + 2.571 A_{xx} \Theta_1 l w_1 w_3$
+
+$+ 6.429 A_{xx} \Theta_1 l w_2^2 - 2.571 A_{xx} \Theta_1 l w_2 w_3 - 0.0714 A_{xx} \Theta_2^3 l^3$
+
+$+ 0.0357 A_{xx} \Theta_2^2 \Theta_3 l^3 - 1.286 A_{xx} \Theta_2^2 l^2 w_1 + 1.714 A_{xx} \Theta_2^2 l^2 w_2$
+
+$- 0.429 A_{xx} \Theta_2^2 l^2 w_3 + 0.857 A_{xx} \Theta_2 \Theta_3 l^2 w_1 - 0.857 A_{xx} \Theta_2 \Theta_3 l^2 w_2$
+
+$- A_{xx} \Theta_2 l^2 u_1 + 2 A_{xx} \Theta_2 l^2 u_2 - A_{xx} \Theta_2 l^2 u_3$
+
+$+ 2.571 A_{xx} \Theta_2 l w_1^2 - 7.714 A_{xx} \Theta_2 l w_1 w_2 + 2.571 A_{xx} \Theta_2 l w_1 w_3$
+
+$+ 5.143 A_{xx} \Theta_2 l w_2^2 - 2.571 A_{xx} \Theta_2 l w_2 w_3 - 1.286 A_{xx} \Theta_3 l w_1^2$
+
+$+ 2.571 A_{xx} \Theta_3 l w_1 w_2 - 1.286 A_{xx} \Theta_3 l w_2^2 + 12 A_{xx} l u_1 w_1 - 12 A_{xx} l u_1 w_2$
+
+$- 24 A_{xx} l u_2 w_1 + 24 A_{xx} l u_2 w_2 + 12 A_{xx} l u_3 w_1 - 12 A_{xx} l u_3 w_2$
+
+$- 10.286 A_{xx} w_1^3 + 41.143 A_{xx} w_1^2 w_2 - 10.286 A_{xx} w_1^2 w_3 - 51.429 A_{xx} w_1 w_2^2$
+
+$+ 20.571 A_{xx} w_1 w_2 w_3 + 20.571 A_{xx} w_2^3 - 10.286 A_{xx} w_2^2 w_3$
+
+$\left. + 60 D_{xx} \Theta_1 l - 60 D_{xx} \Theta_3 l - 120 D_{xx} w_1 + 240 D_{xx} w_2 - 120 D_{xx} w_3 \right]$
+
+### Connected Moment: $f_{64}$
+For multi-element moment at node connection:
+
+$f_{64} = -0.00357 A_{xx} \Theta_1^3 l + 0.0357 A_{xx} \Theta_1^2 \Theta_2 l - 0.00357 A_{xx} \Theta_1^2 \Theta_3 l$
+
+$- 0.0107 A_{xx} \Theta_1^2 w_1 + 0.0143 A_{xx} \Theta_1^2 w_2 - 0.00357 A_{xx} \Theta_1^2 w_3$
+
+$- 0.0179 A_{xx} \Theta_1 \Theta_2^2 l + 0.00476 A_{xx} \Theta_1 \Theta_2 \Theta_3 l$
+
+$- 0.0143 A_{xx} \Theta_1 \Theta_2 w_1 + 0.00714 A_{xx} \Theta_1 \Theta_2 w_2 + 0.00714 A_{xx} \Theta_1 \Theta_2 w_3$
+
+$- 0.00714 A_{xx} \Theta_1 \Theta_3 w_1 + 0.00714 A_{xx} \Theta_1 \Theta_3 w_2$
+
+$+ 0.0333 A_{xx} \Theta_1 u_1 - 0.167 A_{xx} \Theta_1 u_2 + 0.133 A_{xx} \Theta_1 u_3$
+
+$+ 0.0857 A_{xx} \Theta_1 \frac{w_1 w_2}{l} - 0.0857 A_{xx} \Theta_1 \frac{w_1 w_3}{l} - 0.0857 A_{xx} \Theta_1 \frac{w_2^2}{l} + 0.0857 A_{xx} \Theta_1 \frac{w_2 w_3}{l}$
+
+$+ 0.0310 A_{xx} \Theta_2^3 l - 0.00357 A_{xx} \Theta_2^2 \Theta_3 l + 0.00357 A_{xx} \Theta_2^2 w_1$
+
+$- 0.00714 A_{xx} \Theta_2^2 w_2 + 0.00357 A_{xx} \Theta_2^2 w_3 - 0.00714 A_{xx} \Theta_2 \Theta_3 w_1 + 0.00714 A_{xx} \Theta_2 \Theta_3 w_2$
+
+$- 0.133 A_{xx} \Theta_2 u_1 + 0.167 A_{xx} \Theta_2 u_2 - 0.0333 A_{xx} \Theta_2 u_3$
+
+$+ 0.171 A_{xx} \Theta_2 \frac{w_1^2}{l} - 0.343 A_{xx} \Theta_2 \frac{w_1 w_2}{l} + 0.171 A_{xx} \Theta_2 \frac{w_2^2}{l}$
+
+$+ 0.1 A_{xx} u_1 \frac{w_1}{l} - 0.1 A_{xx} u_1 \frac{w_2}{l} - 0.1 A_{xx} u_3 \frac{w_1}{l} + 0.1 A_{xx} u_3 \frac{w_2}{l}$
+
+$- 0.129 A_{xx} \frac{w_1^3}{l^2} + 0.257 A_{xx} \frac{w_1^2 w_2}{l^2} + 0.129 A_{xx} \frac{w_1^2 w_3}{l^2} - 0.129 A_{xx} \frac{w_1 w_2^2}{l^2}$
+
+$- 0.257 A_{xx} \frac{w_1 w_2 w_3}{l^2} + 0.129 A_{xx} \frac{w_2^2 w_3}{l^2}$
+
+$+ \frac{2 D_{xx} \Theta_1}{l} + \frac{8 D_{xx} \Theta_2}{l} + \frac{2 D_{xx} \Theta_3}{l} - \frac{6 D_{xx} w_1}{l^2} + \frac{6 D_{xx} w_3}{l^2}$
 
 ## Dynamic System of Equations
 
@@ -191,7 +424,7 @@ where, $F_d$ is the drag force, $C_d$ is the coefficient of drag ($\approx 0.82$
 $$F_d = -\frac{1}{2}C_d\rho A\dot{w}|\dot{w}|$$
 
 ### Combined Model
-The linear and nonlinear can be combined to allow for the mixing of models and representation. To start, we will use the element-level definitions of stiffness $K_i$ for the linear and $k_i(x_i)$ for the nonlinear. To help distinguish node and segment, the nodes will be defined as $j$, and the segment will be defined as $i$. These are related in that $j = i\%2 + i$. We will start with an example of two segments to define the interactions where the first segment is linear and the second segment is nonlinear. 
+The linear and nonlinear can be combined to allow for the mixing of models and representation. To start, we will use the element-level definitions of stiffness $K_i$ for the linear and $k_i(x_i)$ for the nonlinear. To help distinguish node and segment, the nodes will be defined as $j$, and the segment will be defined as $i$. These are related in that $j = i \% 2 + i$. We will start with an example of two segments to define the interactions, where the first segment is linear and the second segment is nonlinear. 
 
 $$\begin{bmatrix}F_y^j\\ 
 M_y^j\\
@@ -222,6 +455,7 @@ f_5(x_{j+1},x_{j+2})\\
 f_6(x_{j+1},x_{j+2})
 \end{bmatrix}
 $$
+
 
 ## Refrences
 [1]: Dupont, Pierre E., et al. "Continuum robots for medical interventions." Proceedings of the IEEE 110.7 (2022): 847-870.
