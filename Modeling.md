@@ -91,7 +91,7 @@ $$M^i = \frac{\rho_i A_i L_i}{420}\begin{bmatrix}
 and
 
 $$K^i = \frac{E_iI_i}{L_i} \left[\begin{matrix}
-\frac{12}{L^2}&-\frac{6}{L}&\frac{-12}{L^2}&\frac{6}{L}\\
+\frac{12}{L^2}&-\frac{6}{L}&\frac{-12}{L^2}&-\frac{6}{L}\\
 -\frac{6}{L}&4&\frac{6}{L}&2\\
 \frac{-12}{L^2}&\frac{6}{L}&\frac{12}{L^2}&\frac{6}{L}\\
 -\frac{6}{L}&2&\frac{6}{L}&4
