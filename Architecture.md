@@ -3,19 +3,16 @@
 flowchart TD
     subgraph Browser["Browser Environment"]
         subgraph PyodideLayer["Pyodide Computational Layer"]
-            A[Pyodide Runtime] --> B[NumPy/SciPy Stack]
-            A --> C[Continuum Robot Package]
+            A[Pyodide Runtime] --> C[Continuum Robot Package]
             C --> D[Dynamic Beam Models]
             D --> E[Linear/Nonlinear Euler-Bernoulli]
             E --> F[IVP Solver Engine]
+            F --> B[Estimator]
             
-            G[LQR Controller] --> F
-            H[MPC Controller] --> F
+            G[Controller] --> F
+            B --> G
             I[Trajectory Planner] --> G
-            I --> H
             
-            J[Data Processing] --> B
-            K[Export Functions] --> J
         end
         
         subgraph ApplicationLayer["JavaScript Application Layer"]
@@ -38,14 +35,11 @@ flowchart TD
         subgraph FrontendLayer["Frontend Presentation Layer"]
             X[DOM Manipulation]
             Y[Event Listeners]
-            Z[WebWorker Management]
             AA[User Interface Components]
         end
         
         subgraph BrowserAPIs["Browser APIs"]
             BB[File API]
-            CC[IndexedDB]
-            DD[WebGL API]
             EE[Canvas API]
             FF[Performance API]
             GG[Animation Frame API]
@@ -64,3 +58,21 @@ flowchart TD
     ApplicationLayer -->|Direct Calls| BrowserAPIs
     FrontendLayer -->|Direct Calls| BrowserAPIs
 ```
+
+# Dynamic Simulation Approach
+
+The general approach is to have a functional composition for the dynamic model and for the input forces.
+
+$$
+\dot{x} = S(x) + I(x,u)
+$$
+
+where $S(x)$ is the system function, where the base function is the beam model, and each other model-based functions are added to that. For example
+
+$$
+S(x) = beam(x) + grav(x) + fluid(x)
+$$
+
+where the $beam(x)$ is the base beam function, $grav(x)$ is gravity, and $fluid(x)$ is the fluid dynamic forces. The create_system_func gets passed all the other non-beam forces, making it easy to add new force functions.
+
+A similar pattern can be used with the input function $I(x,u)$
