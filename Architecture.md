@@ -3,11 +3,14 @@
 flowchart TD
     subgraph Browser["Browser Environment"]
         subgraph PyodideLayer["Pyodide Computational Layer"]
-            A[Pyodide Runtime] --> C[Continuum Robot Package]
-            C --> D[Dynamic Beam Models]
+            A[Simulation Manager] --> D[Dynamic Beam Models]
             D --> E[Linear/Nonlinear Euler-Bernoulli]
             E --> F[IVP Solver Engine]
             F --> B[Estimator]
+            B --> A
+            G --> A
+            F --> A
+            I --> A
             
             G[Controller] --> F
             B --> G
