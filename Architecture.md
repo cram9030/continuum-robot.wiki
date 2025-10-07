@@ -11,6 +11,7 @@ flowchart TD
             G --> A
             F --> A
             I --> A
+            A --> SimulationInterface["Simulation Interface"]
             
             G[Controller] --> F
             B --> G
@@ -27,8 +28,8 @@ flowchart TD
                 S[Animation Loop Manager]
             end
             
-            subgraph ControlInterface["Control Interface Modules"]
-                T[Control Loop Timer]
+            subgraph UserInterface["User Input Modules"]
+                ControlInterface["Control  Interface"] --> T[Communication Bridge]
                 U[Parameter Update Handler]
                 V[Real-time Execution Coordinator]
                 W[Control Signal Router]
@@ -50,12 +51,12 @@ flowchart TD
     end
     
     %% Primary Data Flow (Solid arrows)
-    PyodideLayer -->|Simulation Results| ApplicationLayer
+    SimulationInterface -->|Simulation Results| T
     ApplicationLayer -->|Coordinated Data| FrontendLayer
     
     %% Control Commands (Dashed arrows)
     FrontendLayer -.->|User Actions| ApplicationLayer
-    ApplicationLayer -.->|Computation Requests| PyodideLayer
+    T-.->|Computation Requests| SimulationInterface
     
     %% Direct Browser API Usage
     ApplicationLayer -->|Direct Calls| BrowserAPIs
