@@ -3,15 +3,15 @@
 flowchart TD
     subgraph Browser["Browser Environment"]
         subgraph PyodideLayer["Pyodide Computational Layer"]
-            A[Simulation Manager] --> D[Dynamic Beam Models]
-            D --> E[Linear/Nonlinear Euler-Bernoulli]
-            E --> F[IVP Solver Engine]
+            SimMan[Simulation Manager] --> DynBeam[Dynamic Beam Models]
+            DynBeam --> EB[Linear/Nonlinear Euler-Bernoulli]
+            SimMan --> F[IVP Solver Engine]
             F --> B[Estimator]
-            B --> A
-            G --> A
-            F --> A
-            I --> A
-            A --> SimulationInterface["Simulation Interface"]
+            B --> SimMan
+            G --> SimMan
+            F --> SimMan
+            I --> SimMan
+            SimMan --> SimulationInterface["Simulation Interface"]
             
             G[Controller] --> F
             B --> G
